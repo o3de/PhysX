@@ -1,18 +1,7 @@
 ## SPDX-FileCopyrightText: Copyright (c) 2008-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 ## SPDX-License-Identifier: Apache-2.0
 
-#
-# Build Server Test template
-#
-# Include here after the directories are defined so that the platform specific file can use the variables.
-
-if(DEFINED PVDRUNTIME_ROOT)
-  get_filename_component(_PVDRUNTIME_ROOT "${PVDRUNTIME_ROOT}" ABSOLUTE)
-else()
-  set(_PVDRUNTIME_ROOT "${PHYSX_ROOT_DIR}/pvdruntime")
-endif()
-
-include(${_PVDRUNTIME_ROOT}/${PROJECT_CMAKE_FILES_DIR}/${TARGET_BUILD_PLATFORM}/PVDRuntime.cmake)
+get_filename_component(_PVDRUNTIME_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 
 SET(PVDRUNTIME_HEADERS
   ${_PVDRUNTIME_ROOT}/include/OmniPvdCaptureRequest.h
@@ -79,9 +68,19 @@ target_include_directories(PVDRuntime
     ${_PVDRUNTIME_ROOT}/src
 )
 
-target_compile_definitions(PVDRuntime
-	PRIVATE ${PVDRUNTIME_COMPILE_DEFS}
-)
+target_compile_features(PVDRuntime PRIVATE cxx_std_14)
+
+if(WIN32)
+  target_compile_definitions(PVDRuntime PRIVATE
+    _CRT_SECURE_NO_DEPRECATE _CRT_NONSTDC_NO_DEPRECATE _WINSOCK_DEPRECATED_NO_WARNINGS
+  )
+  target_link_libraries(PVDRuntime PUBLIC Ws2_32)
+endif()
+
+if(EMSCRIPTEN)
+  target_compile_options(PVDRuntime PRIVATE -pthread)
+  target_link_options(PVDRuntime INTERFACE -pthread)
+endif()
 
 set_target_properties(PVDRuntime PROPERTIES
   POSITION_INDEPENDENT_CODE TRUE
@@ -89,7 +88,12 @@ set_target_properties(PVDRuntime PROPERTIES
   VISIBILITY_INLINES_HIDDEN TRUE
 )
 
-if(DEFINED PVDRUNTIME_COMPILE_PDB_NAME_DEBUG)
+if(MSVC)
+  target_compile_options(PVDRuntime PRIVATE /EHsc)
+  set(PVDRUNTIME_COMPILE_PDB_NAME_DEBUG "PVDRuntime${CMAKE_DEBUG_POSTFIX}")
+  set(PVDRUNTIME_COMPILE_PDB_NAME_CHECKED "PVDRuntime${CMAKE_CHECKED_POSTFIX}")
+  set(PVDRUNTIME_COMPILE_PDB_NAME_PROFILE "PVDRuntime${CMAKE_PROFILE_POSTFIX}")
+  set(PVDRUNTIME_COMPILE_PDB_NAME_RELEASE "PVDRuntime${CMAKE_RELEASE_POSTFIX}")
   set_target_properties(PVDRuntime PROPERTIES
     COMPILE_PDB_NAME_DEBUG "${PVDRUNTIME_COMPILE_PDB_NAME_DEBUG}"
     COMPILE_PDB_NAME_CHECKED "${PVDRUNTIME_COMPILE_PDB_NAME_CHECKED}"
@@ -103,10 +107,6 @@ if(DEFINED PVDRUNTIME_COMPILE_PDB_NAME_DEBUG)
     )
   endif()
 endif()
-
-target_link_libraries(PVDRuntime
-  PUBLIC ${PVDRUNTIME_PLATFORM_LINKED_LIBS}
-)
 
 IF(PX_GENERATE_SOURCE_DISTRO)
     LIST(APPEND SOURCE_DISTRO_FILE_LIST ${PVDRUNTIME_HEADERS})

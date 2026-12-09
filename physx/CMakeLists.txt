@@ -334,14 +334,10 @@ set_target_properties(physx_lib PROPERTIES
 )
 
 if(PX_BUILDPVDRUNTIME)
-  if(TARGET_BUILD_PLATFORM STREQUAL "windows" OR TARGET_BUILD_PLATFORM STREQUAL "linux")
-    message(STATUS "Adding PVD Runtime...")
-    add_subdirectory(${PHYSX_ROOT_DIR}/pvdruntime/compiler/cmake ${CMAKE_CURRENT_BINARY_DIR}/pvdruntime_bin)
-    # PhysX statically links the OmniPVD runtime; the PhysX SDK build declares the
-    # dependency here so PVDRuntime.cmake stays free of any PhysX knowledge.
-    if(TARGET PhysX)
-      target_link_libraries(PhysX PRIVATE PVDRuntime)
-    endif()
+  message(STATUS "Adding PVD Runtime...")
+  add_subdirectory(${PHYSX_ROOT_DIR}/pvdruntime/compiler/cmake ${CMAKE_CURRENT_BINARY_DIR}/pvdruntime_bin)
+  if(TARGET PhysX)
+    target_link_libraries(PhysX PRIVATE PVDRuntime)
   endif()
 endif()
 if(PX_BUILDSNIPPETS)

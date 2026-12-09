@@ -109,8 +109,6 @@ ENDIF()
 
 # Controls PX_NVTX for all projects
 SET(NVTX_FLAG "PX_NVTX=0")
-# Disable OmniPVD for all projects on Android
-SET(PX_SUPPORT_OMNI_PVD_FLAG "PX_SUPPORT_OMNI_PVD=0")
 
 IF(PX_SCALAR_MATH)
 	SET(SCALAR_MATH_FLAG "PX_SIMD_DISABLED")

@@ -39,7 +39,7 @@ SET_TARGET_PROPERTIES(Snippet${SNIPPET_NAME} PROPERTIES
     OUTPUT_NAME Snippet${SNIPPET_NAME}
 )
 
-IF(PVDRuntimeBuilt)
+IF(TARGET PVDRuntime)
 	SET(PVDRuntime_Lib "PVDRuntime")
 ELSE()
 	SET(PVDRuntime_Lib "")

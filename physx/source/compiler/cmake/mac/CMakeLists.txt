@@ -114,9 +114,6 @@ ENDIF()
 # Controls PX_NVTX for all projects on Mac
 SET(NVTX_FLAG "PX_NVTX=0")
 
-# Disable OmniPVD for all projects on Mac
-SET(PX_SUPPORT_OMNI_PVD_FLAG "PX_SUPPORT_OMNI_PVD=0")
-
 # Disable cuda for all projects
 SET(PHYSX_MAC_COMPILE_DEFS "DISABLE_CUDA_PHYSX;${PHYSX_AUTOBUILD};${PUBLIC_RELEASE_FLAG}" CACHE INTERNAL "Base PhysX preprocessor definitions")
 SET(PHYSX_MAC_DEBUG_COMPILE_DEFS "_DEBUG;PX_DEBUG=1;PX_CHECKED=1;${NVTX_FLAG};PX_SUPPORT_PVD=1;${PX_SUPPORT_OMNI_PVD_FLAG}" CACHE INTERNAL "Debug PhysX preprocessor definitions")

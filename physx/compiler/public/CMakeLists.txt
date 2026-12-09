@@ -71,21 +71,17 @@ ENDIF()
 
 
 IF(PX_BUILDPVDRUNTIME)
-	IF(TARGET_BUILD_PLATFORM STREQUAL "windows" OR TARGET_BUILD_PLATFORM STREQUAL "linux")
-		ADD_SUBDIRECTORY(${PHYSX_ROOT_DIR}/pvdruntime/compiler/cmake ${CMAKE_CURRENT_BINARY_DIR}/pvdruntime_bin)
-		MESSAGE("Added PVDRuntime")
-		# PhysX statically links the OmniPVD runtime; the PhysX SDK build declares the
-		# dependency here so PVDRuntime.cmake stays free of any PhysX knowledge.
-		IF(TARGET PhysX)
-			TARGET_LINK_LIBRARIES(PhysX PRIVATE PVDRuntime)
-		ENDIF()
-		IF(NOT DEFINED PX_ENABLE_INSTALL)
-			INSTALL(TARGETS PVDRuntime
-				EXPORT PhysXSDK
-				ARCHIVE DESTINATION "$<$<CONFIG:debug>:${PX_ROOT_LIB_DIR}/debug>$<$<CONFIG:release>:${PX_ROOT_LIB_DIR}/release>$<$<CONFIG:checked>:${PX_ROOT_LIB_DIR}/checked>$<$<CONFIG:profile>:${PX_ROOT_LIB_DIR}/profile>"
-				INCLUDES DESTINATION include/pvdruntime
-			)
-		ENDIF()
+	ADD_SUBDIRECTORY(${PHYSX_ROOT_DIR}/pvdruntime/compiler/cmake ${CMAKE_CURRENT_BINARY_DIR}/pvdruntime_bin)
+	MESSAGE("Added PVDRuntime")
+	IF(TARGET PhysX)
+		TARGET_LINK_LIBRARIES(PhysX PRIVATE PVDRuntime)
+	ENDIF()
+	IF(NOT DEFINED PX_ENABLE_INSTALL)
+		INSTALL(TARGETS PVDRuntime
+			EXPORT PhysXSDK
+			ARCHIVE DESTINATION "$<$<CONFIG:debug>:${PX_ROOT_LIB_DIR}/debug>$<$<CONFIG:release>:${PX_ROOT_LIB_DIR}/release>$<$<CONFIG:checked>:${PX_ROOT_LIB_DIR}/checked>$<$<CONFIG:profile>:${PX_ROOT_LIB_DIR}/profile>"
+			INCLUDES DESTINATION include/pvdruntime
+		)
 	ENDIF()
 ENDIF()
 
