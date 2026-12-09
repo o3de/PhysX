@@ -500,10 +500,14 @@ RadixSortBuffered& RadixSortBuffered::Sort(const PxU32* input, PxU32 nb, RadixHi
 	//Set histogram buffers.
 	PxU32 histogram[1024];
 	PxU32* links[256];
+	PxU32* const previousHistogram = mHistogram1024;
+	PxU32** const previousLinks = mLinks256;
 	mHistogram1024 = histogram;
 	mLinks256 = links;
 
 	RadixSort::Sort(input, nb, hint);
+	mHistogram1024 = previousHistogram;
+	mLinks256 = previousLinks;
 	return *this;
 }
 
@@ -527,10 +531,14 @@ RadixSortBuffered& RadixSortBuffered::Sort(const float* input2, PxU32 nb)
 	//Set histogram buffers.
 	PxU32 histogram[1024];
 	PxU32* links[256];
+	PxU32* const previousHistogram = mHistogram1024;
+	PxU32** const previousLinks = mLinks256;
 	mHistogram1024 = histogram;
 	mLinks256 = links;
 
 	RadixSort::Sort(input2, nb);
+	mHistogram1024 = previousHistogram;
+	mLinks256 = previousLinks;
 	return *this;
 }
 

@@ -107,7 +107,8 @@ ENDIF()
 
 IF ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
 	IF (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "23")
-		STRING(REPLACE " -Werror -Weverything" "" CLANG_WARNINGS "${CLANG_WARNINGS}")
+		# Report experimental checks and annotation suggestions without treating them as build errors.
+		STRING(APPEND CLANG_WARNINGS " -Wno-error=lifetime-safety-experimental -Wno-error=lifetime-safety-suggestions")
 	ENDIF()
 	IF (EMSCRIPTEN OR "${CMAKE_CXX_COMPILER_VERSION}" VERSION_LESS "10.0.0")
 		SET(PHYSX_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${COMMON_CXX_FLAGS} -fstrict-aliasing -Wstrict-aliasing=2 -Wno-shadow ${CLANG_WARNINGS}" CACHE INTERNAL "PhysX CXX")

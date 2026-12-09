@@ -206,6 +206,16 @@ family shortcuts
 */
 // compiler
 #define PX_GCC_FAMILY (PX_CLANG || PX_GCC)
+
+#if PX_CLANG && defined(__cplusplus)
+	#if __has_cpp_attribute(clang::lifetimebound)
+		#define PX_LIFETIME_BOUND [[clang::lifetimebound]]
+	#endif
+#endif
+#ifndef PX_LIFETIME_BOUND
+	#define PX_LIFETIME_BOUND
+#endif
+
 // os
 #define PX_WINDOWS_FAMILY (PX_WIN32 || PX_WIN64)
 #define PX_LINUX_FAMILY (PX_LINUX || PX_ANDROID)

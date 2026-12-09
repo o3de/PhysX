@@ -253,7 +253,7 @@ class PxMat44T
 	}
 
 	//! Element access, mathematical way!
-	PX_CUDA_CALLABLE PX_FORCE_INLINE Type& operator()(PxU32 row, PxU32 col)
+	PX_CUDA_CALLABLE PX_FORCE_INLINE Type& operator()(PxU32 row, PxU32 col) PX_LIFETIME_BOUND
 	{
 		return (*this)[col][row];
 	}
@@ -305,11 +305,11 @@ class PxMat44T
 		return &column0.x;
 	}
 
-	PX_CUDA_CALLABLE PX_FORCE_INLINE PxVec4T<Type>& operator[](PxU32 num)
+	PX_CUDA_CALLABLE PX_FORCE_INLINE PxVec4T<Type>& operator[](PxU32 num) PX_LIFETIME_BOUND
 	{
 		return (&column0)[num];
 	}
-	PX_CUDA_CALLABLE PX_FORCE_INLINE const PxVec4T<Type>& operator[](PxU32 num) const
+	PX_CUDA_CALLABLE PX_FORCE_INLINE const PxVec4T<Type>& operator[](PxU32 num) const PX_LIFETIME_BOUND
 	{
 		return (&column0)[num];
 	}

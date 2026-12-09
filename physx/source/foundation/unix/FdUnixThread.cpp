@@ -14,6 +14,9 @@
 #endif
 #include <stdio.h>
 #include <pthread.h>
+#if PX_ANDROID
+#include <sched.h>
+#endif
 #if PX_EMSCRIPTEN
 #include <stdlib.h>
 #endif
@@ -390,6 +393,15 @@ uint32_t PxThreadImpl::getNbPhysicalCores()
 	size_t size = sizeof(count);
 	return sysctlbyname("hw.physicalcpu", &count, &size, NULL, 0) ? 0 : count;
 #elif PX_ANDROID
+	// Android may hide physical topology. Prefer logical CPUs the calling thread can use.
+	cpu_set_t affinity;
+	if(sched_getaffinity(0, sizeof(affinity), &affinity) == 0)
+	{
+		const int count = CPU_COUNT(&affinity);
+		if(count > 0)
+			return static_cast<uint32_t>(count);
+	}
+
 	const long count = sysconf(_SC_NPROCESSORS_ONLN);
 	if(count > 0)
 		return static_cast<uint32_t>(count);
