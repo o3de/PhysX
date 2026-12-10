@@ -9,12 +9,23 @@
 include(CMakeFindDependencyMacro)
 
 # Find dependencies that PhysX requires
-if(@PX_GENERATE_GPU_PROJECTS@ OR @PX_GENERATE_GPU_PROJECTS_ONLY@)
+if((@PX_GENERATE_GPU_PROJECTS@ OR @PX_GENERATE_GPU_PROJECTS_ONLY@) AND @PX_GENERATE_GPU_STATIC_LIBRARIES@)
     find_dependency(CUDAToolkit REQUIRED)
 endif()
 
 # Include the targets file
 include("${CMAKE_CURRENT_LIST_DIR}/PhysXTargets.cmake")
+
+if(EMSCRIPTEN)
+    get_target_property(_physx_foundation_type PhysX::PhysXFoundation TYPE)
+    if(_physx_foundation_type STREQUAL "SHARED_LIBRARY")
+        # emcc searches library directories for dependencies of side modules.
+        target_link_directories(PhysX::PhysXFoundation INTERFACE
+            "$<TARGET_FILE_DIR:PhysX::PhysXFoundation>"
+        )
+    endif()
+    unset(_physx_foundation_type)
+endif()
 
 # Set convenience variables for legacy code
 # Note: After installation, all headers are in the include/ directory.
@@ -32,7 +43,7 @@ set(PhysX_LIBRARIES
     PhysX::PhysXPvdSDK
 )
 
-if(TARGET PhysX::PhysXGpu)
+if(TARGET PhysX::PhysXGpu AND @PX_GENERATE_GPU_STATIC_LIBRARIES@)
     list(APPEND PhysX_LIBRARIES PhysX::PhysXGpu)
 endif()
 

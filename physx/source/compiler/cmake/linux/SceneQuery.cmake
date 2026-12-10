@@ -5,10 +5,6 @@
 # Build SceneQuery
 #
 
-SET(SCENEQUERY_PLATFORM_INCLUDES
-	PRIVATE ${PHYSX_SOURCE_DIR}/Common/src/linux
-)
-
 
 # Use generator expressions to set config specific preprocessor definitions
 SET(SCENEQUERY_COMPILE_DEFS

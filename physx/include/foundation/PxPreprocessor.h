@@ -70,10 +70,19 @@ Operating system defines, see http://sourceforge.net/p/predef/wiki/OperatingSyst
 	#define PX_WIN64 1
 #elif defined(_WIN32) // note: _M_PPC implies _WIN32
 	#define PX_WIN32 1
-#elif defined(__linux__) || defined (__EMSCRIPTEN__)
+#elif defined(__ANDROID__)
+	#define PX_ANDROID 1
+#elif defined(__linux__) || defined (__EMSCRIPTEN__) // note: __ANDROID__ implies __linux__
 	#define PX_LINUX 1
 #elif defined(__APPLE__)
-	#define PX_OSX 1
+	#include <TargetConditionals.h>
+	#if TARGET_OS_IPHONE
+		#define PX_IOS 1
+	#elif TARGET_OS_OSX
+		#define PX_OSX 1
+	#else
+		#error "Unknown Apple target OS"
+	#endif
 #elif defined(__NX__)
 	#define PX_SWITCH 1
 #else
@@ -104,7 +113,7 @@ SIMD defines
 	#if defined(__i386__) || defined(_M_IX86) || defined(__x86_64__) || defined(_M_X64) || (defined (__EMSCRIPTEN__) && defined(__SSE2__))
 		#define PX_SSE2 1
 	#endif
-	#if defined(_M_ARM) || defined(__ARM_NEON__) || defined(__ARM_NEON)
+	#if defined(_M_ARM) || defined(_M_ARM64) || defined(__ARM_NEON__) || defined(__ARM_NEON)
 		#define PX_NEON 1
 	#endif
 	#if defined(_M_PPC) || defined(__CELLOS_LV2__)
@@ -130,8 +139,14 @@ define anything not defined on this platform to 0
 #ifndef PX_WIN32
 	#define PX_WIN32 0
 #endif
+#ifndef PX_ANDROID
+	#define PX_ANDROID 0
+#endif
 #ifndef PX_LINUX
 	#define PX_LINUX 0
+#endif
+#ifndef PX_IOS
+	#define PX_IOS 0
 #endif
 #ifndef PX_OSX
 	#define PX_OSX 0
@@ -191,10 +206,20 @@ family shortcuts
 */
 // compiler
 #define PX_GCC_FAMILY (PX_CLANG || PX_GCC)
+
+#if PX_CLANG && defined(__cplusplus)
+	#if __has_cpp_attribute(clang::lifetimebound)
+		#define PX_LIFETIME_BOUND [[clang::lifetimebound]]
+	#endif
+#endif
+#ifndef PX_LIFETIME_BOUND
+	#define PX_LIFETIME_BOUND
+#endif
+
 // os
 #define PX_WINDOWS_FAMILY (PX_WIN32 || PX_WIN64)
-#define PX_LINUX_FAMILY PX_LINUX
-#define PX_APPLE_FAMILY PX_OSX                              // equivalent to #if __APPLE__
+#define PX_LINUX_FAMILY (PX_LINUX || PX_ANDROID)
+#define PX_APPLE_FAMILY (PX_IOS || PX_OSX)                  // equivalent to #if __APPLE__
 #define PX_UNIX_FAMILY (PX_LINUX_FAMILY || PX_APPLE_FAMILY) // shortcut for unix/posix platforms
 #if defined(__EMSCRIPTEN__)
 	#define PX_EMSCRIPTEN 1
@@ -204,7 +229,11 @@ family shortcuts
 // architecture
 #define PX_INTEL_FAMILY (PX_X64 || PX_X86)
 #define PX_ARM_FAMILY (PX_ARM || PX_A64)
+#if defined(__wasm64__)
+#define PX_P64_FAMILY 1
+#else
 #define PX_P64_FAMILY (PX_X64 || PX_A64) // shortcut for 64-bit architectures
+#endif
 
 /**
 C++ standard library defines
@@ -451,7 +480,7 @@ PX_CUDA_CALLABLE PX_INLINE void PX_UNUSED(T const&)
 		char _;
 		long a;
 	};
-#elif PX_CLANG && PX_ARM
+#elif PX_ANDROID || (PX_CLANG && PX_ARM)
 	struct PxPackValidation
 	{
 		char _;
@@ -495,14 +524,14 @@ protected:                  \
 
 //#define DISABLE_CUDA_PHYSX
 #ifndef DISABLE_CUDA_PHYSX
-	//CUDA is currently supported on x86_64 windows and linux, and ARM_64 linux
-	#define PX_SUPPORT_GPU_PHYSX ((PX_X64 && (PX_WINDOWS_FAMILY || PX_LINUX)) || (PX_A64 && PX_LINUX))
+	// CUDA is supported on X64 and A64  Windows and Linux.
+	#define PX_SUPPORT_GPU_PHYSX ((PX_X64 || PX_A64) && (PX_WINDOWS_FAMILY || PX_LINUX))
 #else
 	#define PX_SUPPORT_GPU_PHYSX 0
 #endif
 
 #ifndef PX_SUPPORT_EXTERN_TEMPLATE
-	#define PX_SUPPORT_EXTERN_TEMPLATE (PX_VC != 11)
+	#define PX_SUPPORT_EXTERN_TEMPLATE ((!PX_ANDROID) && (PX_VC != 11))
 #else
 	#define PX_SUPPORT_EXTERN_TEMPLATE 0
 #endif

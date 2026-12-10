@@ -82,7 +82,7 @@ class PxVec2T
 	/**
 	\brief element access
 	*/
-	PX_CUDA_CALLABLE PX_FORCE_INLINE Type& operator[](unsigned int index)
+	PX_CUDA_CALLABLE PX_FORCE_INLINE Type& operator[](unsigned int index) PX_LIFETIME_BOUND
 	{
 		PX_ASSERT(index <= 1);
 		return reinterpret_cast<Type*>(this)[index];
@@ -91,7 +91,7 @@ class PxVec2T
 	/**
 	\brief element access
 	*/
-	PX_CUDA_CALLABLE PX_FORCE_INLINE const Type& operator[](unsigned int index) const
+	PX_CUDA_CALLABLE PX_FORCE_INLINE const Type& operator[](unsigned int index) const PX_LIFETIME_BOUND
 	{
 		PX_ASSERT(index <= 1);
 		return reinterpret_cast<const Type*>(this)[index];
